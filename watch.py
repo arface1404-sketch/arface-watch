@@ -9,6 +9,12 @@ Industrial/brand soaps, pharmacies and soap-making raw materials are excluded.
 Reads Torob's public search API, keeps dated snapshots + a history CSV,
 and writes a clean Persian report (report.md) with week-over-week changes.
 Standard library only.
+
+Telegram format rule (owner's order, 2026-11-23): every report sent to
+Telegram is SECTIONED, each section headed by a fixed coloured emoji so
+sections separate cleanly, sections stacked in one message, items numbered
+inside each section: 🟢 title / main result, 🔵 details (each category),
+🟡 notes and week-over-week changes, 🔴 problems and errors.
 """
 import csv
 import json
@@ -120,11 +126,11 @@ def main():
         snapshot["categories"][key] = {
             "title": title, "own_price": own_price, "items": items, "error": err,
         }
-        body.append(f"## {title}")
+        body.append(f"## 🔵 {title}")
         if own_name:
             body.append(f"- قیمت خودت (سایت آرفیس): {own_name} — {fa(own_price)} تومان")
         if err:
-            body.append(f"- این هفته خوانده نشد (خطا: {err})")
+            body.append(f"- 🔴 این هفته خوانده نشد (خطا: {err})")
         elif not items:
             body.append("- صابون دست‌ساز مشابهی این هفته پیدا نشد")
         else:
@@ -145,13 +151,13 @@ def main():
             )
         body.append("")
 
-    head = [f"# گزارش هفتگی پایش قیمت صابون دست‌ساز در ترب — {today}", ""]
+    head = [f"# 🟢 گزارش هفتگی پایش قیمت صابون دست‌ساز در ترب — {today}", ""]
     if changes:
-        head += ["## تغییرهای این هفته نسبت به هفته قبل", ""] + changes + [""]
+        head += ["## 🟡 تغییرهای این هفته نسبت به هفته قبل", ""] + changes + [""]
     elif prev:
-        head += ["نسبت به هفته قبل، ارزان‌ترین قیمت هیچ دسته‌ای عوض نشده است.", ""]
+        head += ["🔵 نسبت به هفته قبل، ارزان‌ترین قیمت هیچ دسته‌ای عوض نشده است.", ""]
     else:
-        head += ["این اولین اجراست؛ قیمت‌های امروز مبنای مقایسه هفته‌های بعد شدند.", ""]
+        head += ["🔵 این اولین اجراست؛ قیمت‌های امروز مبنای مقایسه هفته‌های بعد شدند.", ""]
 
     (SNAP_DIR / f"{today}.json").write_text(
         json.dumps(snapshot, ensure_ascii=False, indent=1), encoding="utf-8")
